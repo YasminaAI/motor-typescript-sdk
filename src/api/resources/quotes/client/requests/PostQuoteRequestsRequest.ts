@@ -5,11 +5,20 @@ import type * as YasminaaiApi from "../../../../index.js";
 /**
  * @example
  *     {
- *         otp: "123456",
- *         owner_id: "owner_id",
- *         phone: "phone",
- *         birthdate: "2023-01-15",
- *         car_estimated_cost: 1.1
+ *         otp: "1234",
+ *         owner_id: "7001234567",
+ *         authorized_person_id: "1012345678",
+ *         email: "fleet@example.com",
+ *         phone: "0500000000",
+ *         car_sequence_number: "123456789",
+ *         is_ownership_transfer: false,
+ *         car_estimated_cost: 45000,
+ *         car_model_year: 2024,
+ *         drivers: [{
+ *                 owner_id: "2345678901",
+ *                 birthdate: "1990-03-15",
+ *                 driving_percentage: 100
+ *             }]
  *     }
  */
 export interface PostQuoteRequestsRequest {
@@ -17,21 +26,29 @@ export interface PostQuoteRequestsRequest {
     "Accept-Language"?: YasminaaiApi.PostQuoteRequestsRequestAcceptLanguage;
     /** The OTP received by the customer from the Request OTP API */
     otp: string;
-    /** Owner ID must be 10 digits starting with 1, 2, or 7 */
+    /** The buyer's ID, 10 digits. For a person: a national ID (starts with 1 for Saudi nationals) or an Iqama ID (starts with 2 for residents). For a company (SME Motor): its Commercial Registration number (starts with 7), together with authorized_person_id and drivers. */
     owner_id: string;
+    /** Company buyer only (owner_id starts with 7), and required then: the national ID or Iqama ID of the person authorized to act for the company, who verifies by OTP and signs. Not accepted for an individual buyer. */
+    authorized_person_id?: string;
     /** Email address must be valid and belongs to the customer */
-    email?: string;
+    email: string;
     /** Phone number must start with 05 and be 10 digits */
     phone: string;
-    /** Birthdate in YYYY-MM-DD format */
-    birthdate: string;
-    /** Car sequence number must be 8 or 9 digits */
+    /** Individual buyer only, and required then: the owner's birthdate in YYYY-MM-DD format. For a Saudi national ID (starts with 1) give the Hijri (Umm al-Qura) date printed on the ID, for example 1409-09-14; for an Iqama ID (starts with 2) give a Gregorian date. The owner must be between 18 and 110 years old. A company buyer (owner_id starts with 7) has no birthdate: each of its drivers carries their own, and one sent for a company is ignored. */
+    birthdate?: string;
+    /** Car sequence number must be 5 to 10 digits */
     car_sequence_number?: string;
-    /** Custom car number between 1000000 and 9999999999 (for newly imported cars) */
+    /** Customs card number between 100000 and 9999999999 for an imported vehicle. When provided, maker_code, model_code, and body_type_code are required, and car_sequence_number must be omitted. */
     custom_number?: string;
+    /** Required with custom_number. Use a code returned by GET /vehicle-makers. */
+    maker_code?: number;
+    /** Required with custom_number. Use a code returned by GET /vehicle-models for the selected maker_code. */
+    model_code?: number;
+    /** Required with custom_number. Use a code returned by GET /vehicle-body-types. */
+    body_type_code?: number;
     /** Indicates if the ownership is being transferred */
     is_ownership_transfer?: boolean;
-    /** Required if is_ownership_transfer is true; 10 digits starting with 1,2,7 */
+    /** Required if is_ownership_transfer is true; the current owner's national ID (starts with 1) or Iqama ID (starts with 2). Must be exactly 10 digits. */
     current_car_owner_id?: string;
     /** Estimated cost of the car */
     car_estimated_cost: number;
@@ -39,7 +56,7 @@ export interface PostQuoteRequestsRequest {
     car_model_year?: number;
     /** Desired policy start date in YYYY-MM-DD. Must be between tomorrow and 28 days from today (inclusive). The platform validates this range server-side. */
     start_date?: string;
-    /** List of drivers for the vehicle. When provided, the sum of all driving_percentage values must equal 100, and the owner must be included among the drivers. */
+    /** List of drivers for the vehicle, up to four. Optional for an individual buyer: when provided, the owner must be among the drivers with at least 25%; when omitted, the owner is the sole driver at 100%. Required for a company buyer (owner_id starts with 7), with at least one driver: a company cannot drive, and its authorized person is not assumed to drive, so list exactly who does. In both cases the driving_percentage values must add up to 100. */
     drivers?: PostQuoteRequestsRequest.Drivers.Item[];
 }
 
@@ -48,9 +65,9 @@ export namespace PostQuoteRequestsRequest {
 
     export namespace Drivers {
         export interface Item {
-            /** Driver's national ID. Must be 10 digits starting with 1, 2, or 7. */
+            /** Driver's national ID (starts with 1 for Saudi nationals) or Iqama ID (starts with 2 for residents). Must be exactly 10 digits. */
             owner_id: string;
-            /** Driver's birthdate in YYYY-MM-DD format. */
+            /** Driver's birthdate in YYYY-MM-DD format. The calendar follows this driver's own ID, not the owner's: for a national ID (starts with 1) give the Hijri (Umm al-Qura) date printed on the ID, for example 1410-06-18; for an Iqama ID (starts with 2) give a Gregorian date. A Gregorian year sent for a Saudi ID is rejected as a date in the future. */
             birthdate: string;
             /** Percentage of driving for this driver. Valid values are 25, 50, 75, or 100. The sum of all drivers' percentages must equal 100. */
             driving_percentage: number;

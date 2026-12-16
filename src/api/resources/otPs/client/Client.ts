@@ -23,7 +23,7 @@ export class OtPsClient {
     }
 
     /**
-     * This endpoint sends a one-time password (OTP) to the provided email and phone number for quote verification. It should be called before creating a quote request.
+     * Sends a quote verification OTP to the provided email and phone number. The OTP remains valid for 8 hours and can be reused for multiple quote requests during that period. Requesting a new quote OTP invalidates the previous one.
      *
      * @param {YasminaaiApi.PostQuoteOtpRequest} request
      * @param {OtPsClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -81,9 +81,15 @@ export class OtPsClient {
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
                 case 400:
-                    throw new YasminaaiApi.BadRequestError(_response.error.body as unknown, _response.rawResponse);
+                    throw new YasminaaiApi.BadRequestError(
+                        _response.error.body as YasminaaiApi.BadRequestErrorBody,
+                        _response.rawResponse,
+                    );
                 case 401:
-                    throw new YasminaaiApi.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
+                    throw new YasminaaiApi.UnauthorizedError(
+                        _response.error.body as YasminaaiApi.UnauthorizedErrorBody,
+                        _response.rawResponse,
+                    );
                 default:
                     throw new errors.YasminaaiApiError({
                         statusCode: _response.error.statusCode,
@@ -97,7 +103,7 @@ export class OtPsClient {
     }
 
     /**
-     * This endpoint sends a one-time password (OTP). It should be called before issuing a policy.
+     * Sends a separate policy issuance OTP. This OTP is valid for 15 minutes and must be submitted to POST /policies before it expires. The 8-hour quote OTP validity does not apply to policy issuance.
      *
      * @param {YasminaaiApi.PostIssueOtpRequest} request
      * @param {OtPsClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -112,7 +118,8 @@ export class OtPsClient {
      *         owner_id: "1012345678",
      *         quote_request_id: 123,
      *         quote_reference_id: "550e8400-e29b-41d4-a716-446655440000",
-     *         quote_price_id: "550e8400-e29b-41d4-a716-446655440001"
+     *         quote_price_id: "550e8400-e29b-41d4-a716-446655440001",
+     *         iban: "SA0380000000608010167519"
      *     })
      */
     public requestOtpForIssuingPolicy(
@@ -158,9 +165,15 @@ export class OtPsClient {
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
                 case 400:
-                    throw new YasminaaiApi.BadRequestError(_response.error.body as unknown, _response.rawResponse);
+                    throw new YasminaaiApi.BadRequestError(
+                        _response.error.body as YasminaaiApi.BadRequestErrorBody,
+                        _response.rawResponse,
+                    );
                 case 401:
-                    throw new YasminaaiApi.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
+                    throw new YasminaaiApi.UnauthorizedError(
+                        _response.error.body as YasminaaiApi.UnauthorizedErrorBody,
+                        _response.rawResponse,
+                    );
                 default:
                     throw new errors.YasminaaiApiError({
                         statusCode: _response.error.statusCode,

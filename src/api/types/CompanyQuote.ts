@@ -2,26 +2,42 @@
 
 import type * as YasminaaiApi from "../index.js";
 
+/**
+ * One offer from one insurance provider. The same company can appear several times in `quotes`: each entry is a distinct combination of cover type (`type`) and repair type (`fix_type`), with its own reference, prices and benefits. Group by `company_name` if you want one card per company.
+ */
 export interface CompanyQuote {
+    /** The provider's identifier for this offer. Send it as `quote_reference_id` to the Issue Policy OTP API and the Issue Policy API. It is unique per offer, not per company. */
+    quote_reference_id?: string | undefined;
+    /** English name of the insurance company. */
     company_name?: string | undefined;
-    /** Arabic name of the insurance company. Use this field instead of `company_name` when rendering Arabic UIs. */
+    /** Arabic name of the insurance company. Use this field instead of `company_name` when rendering Arabic UIs. Falls back to the English name for companies that are not yet mapped. */
     company_name_ar?: string | undefined;
-    /** Normalised insurance category used to group and filter quotes. Always one of `TPL`, `TPL +`, or `Comprehensive`. */
-    type?: CompanyQuote.Type | undefined;
-    /** The insurance type label exactly as the insurance provider intends it to be displayed. While `type` normalises all non-TPL / non-Comprehensive values into `TPL +`, this field preserves the original provider string (e.g. "TPL Plus", "Third Party Plus") and should be shown in the UI wherever the provider's own wording is preferred. */
-    insurance_type_display?: string | undefined;
-    /** Arabic translation of `insurance_type_display`. Use this field for Arabic UIs. Falls back to the English value for provider-specific types that do not have a translation. */
-    insurance_type_display_ar?: string | undefined;
-    /** CDN URL for the insurance company's logo. */
+    /** Absolute CDN URL of the company's wide logo, for quote cards. Empty string when no logo is on file. The CDN host differs between sandbox and production — render the URL as returned rather than rebuilding it. */
     company_logo_url?: string | undefined;
-    /** CDN URL for the insurance company's square logo. */
+    /** Absolute CDN URL of the company's square logo, for avatars and list rows. Empty string when none is on file. */
     square_company_logo_url?: string | undefined;
+    /** Deprecated. A path relative to Yasmina's own web app rather than a usable URL. Kept for backward compatibility — use `company_logo_url`. */
+    company_logo?: string | undefined;
+    /** Normalised cover category, and the field to filter and group on. `Comprehensive` covers the customer's own vehicle as well as third parties, `TPL` is third-party liability only, and `TPL +` covers every enhanced third-party product regardless of what the provider calls it. */
+    type?: CompanyQuote.Type | undefined;
+    /** The provider's own wording for the product, unnormalised (e.g. "TPL Plus", "TPL + OD", "Wafi Smart"). Show this to the customer; filter on `type`. */
+    insurance_type_display?: string | undefined;
+    /** Arabic translation of `insurance_type_display`. Use this field for Arabic UIs. Falls back to the English value for provider-specific products that do not have a translation. */
+    insurance_type_display_ar?: string | undefined;
+    /** Where a claim is repaired: `Agency` (the manufacturer's authorised dealer, more expensive) or `workshop` (an approved independent garage). Empty on TPL quotes, which carry no own-damage repair. This is the usual reason two quotes from the same company differ in price. */
+    fix_type?: string | undefined;
+    /** The vehicle value this quote was priced against, in SAR — the provider's own valuation, falling back to the `car_estimated_cost` you sent when the provider does not return one. On Comprehensive quotes it is the ceiling of an own-damage payout. */
+    vehicle_estimated_value?: number | undefined;
+    /** When the provider's offer lapses. Validity varies by provider and product, from days to months. After this moment the offer can no longer be issued — request fresh quotes instead of replaying a stored response. */
+    quote_expiry_date?: string | undefined;
+    /** The price options for this quote, one per deductible. */
     prices?: YasminaaiApi.QuotePrice[] | undefined;
+    /** The benefits attached to this quote, both the ones included in the cover (`amount` = 0) and the optional paid extras (`amount` > 0). */
     benefits?: YasminaaiApi.Benefit[] | undefined;
 }
 
 export namespace CompanyQuote {
-    /** Normalised insurance category used to group and filter quotes. Always one of `TPL`, `TPL +`, or `Comprehensive`. */
+    /** Normalised cover category, and the field to filter and group on. `Comprehensive` covers the customer's own vehicle as well as third parties, `TPL` is third-party liability only, and `TPL +` covers every enhanced third-party product regardless of what the provider calls it. */
     export const Type = {
         Tpl: "TPL",
         Comprehensive: "Comprehensive",

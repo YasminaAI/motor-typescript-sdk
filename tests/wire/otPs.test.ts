@@ -24,7 +24,7 @@ describe("OtPsClient", () => {
         const server = mockServerPool.createServer();
         const client = new YasminaaiApiClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
         const rawRequestBody = { email: "email", phone: "phone", owner_id: "owner_id" };
-        const rawResponseBody = { key: "value" };
+        const rawResponseBody = {};
 
         server
             .mockEndpoint()
@@ -48,7 +48,7 @@ describe("OtPsClient", () => {
         const server = mockServerPool.createServer();
         const client = new YasminaaiApiClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
         const rawRequestBody = { email: "email", phone: "phone", owner_id: "owner_id" };
-        const rawResponseBody = { key: "value" };
+        const rawResponseBody = {};
 
         server
             .mockEndpoint()
@@ -78,6 +78,7 @@ describe("OtPsClient", () => {
             quote_request_id: 123,
             quote_reference_id: "550e8400-e29b-41d4-a716-446655440000",
             quote_price_id: "550e8400-e29b-41d4-a716-446655440001",
+            iban: "SA0380000000608010167519",
         };
 
         server.mockEndpoint().post("/issue-otp").jsonBody(rawRequestBody).respondWith().statusCode(200).build();
@@ -89,6 +90,7 @@ describe("OtPsClient", () => {
             quote_request_id: 123,
             quote_reference_id: "550e8400-e29b-41d4-a716-446655440000",
             quote_price_id: "550e8400-e29b-41d4-a716-446655440001",
+            iban: "SA0380000000608010167519",
         });
         expect(response).toEqual(undefined);
     });
@@ -103,8 +105,9 @@ describe("OtPsClient", () => {
             quote_request_id: 1,
             quote_reference_id: "quote_reference_id",
             quote_price_id: "quote_price_id",
+            iban: "iban",
         };
-        const rawResponseBody = { key: "value" };
+        const rawResponseBody = {};
 
         server
             .mockEndpoint()
@@ -123,6 +126,7 @@ describe("OtPsClient", () => {
                 quote_request_id: 1,
                 quote_reference_id: "quote_reference_id",
                 quote_price_id: "quote_price_id",
+                iban: "iban",
             });
         }).rejects.toThrow(YasminaaiApi.BadRequestError);
     });
@@ -137,8 +141,9 @@ describe("OtPsClient", () => {
             quote_request_id: 1,
             quote_reference_id: "quote_reference_id",
             quote_price_id: "quote_price_id",
+            iban: "iban",
         };
-        const rawResponseBody = { key: "value" };
+        const rawResponseBody = {};
 
         server
             .mockEndpoint()
@@ -157,6 +162,7 @@ describe("OtPsClient", () => {
                 quote_request_id: 1,
                 quote_reference_id: "quote_reference_id",
                 quote_price_id: "quote_price_id",
+                iban: "iban",
             });
         }).rejects.toThrow(YasminaaiApi.UnauthorizedError);
     });

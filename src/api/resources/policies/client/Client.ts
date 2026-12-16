@@ -171,7 +171,10 @@ export class PoliciesClient {
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
                 case 401:
-                    throw new YasminaaiApi.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
+                    throw new YasminaaiApi.UnauthorizedError(
+                        _response.error.body as YasminaaiApi.UnauthorizedErrorBody,
+                        _response.rawResponse,
+                    );
                 default:
                     throw new errors.YasminaaiApiError({
                         statusCode: _response.error.statusCode,
@@ -195,7 +198,7 @@ export class PoliciesClient {
      *
      * @example
      *     await client.policies.issuePolicy({
-     *         otp: "123456",
+     *         otp: "1234",
      *         quote_request_id: 123,
      *         quote_reference_id: "550e8400-e29b-41d4-a716-446655440000",
      *         quote_price_id: "550e8400-e29b-41d4-a716-446655440001"
@@ -244,10 +247,13 @@ export class PoliciesClient {
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
                 case 401:
-                    throw new YasminaaiApi.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
+                    throw new YasminaaiApi.UnauthorizedError(
+                        _response.error.body as YasminaaiApi.UnauthorizedErrorBody,
+                        _response.rawResponse,
+                    );
                 case 422:
                     throw new YasminaaiApi.UnprocessableEntityError(
-                        _response.error.body as Record<string, unknown>,
+                        _response.error.body as unknown,
                         _response.rawResponse,
                     );
                 default:

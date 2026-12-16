@@ -4,7 +4,7 @@ import type * as core from "../../core/index.js";
 import * as errors from "../../errors/index.js";
 
 export class UnprocessableEntityError extends errors.YasminaaiApiError {
-    constructor(body: Record<string, unknown>, rawResponse?: core.RawResponse) {
+    constructor(body?: unknown, rawResponse?: core.RawResponse) {
         super({
             message: "UnprocessableEntityError",
             statusCode: 422,

@@ -1,7 +1,9 @@
 export * from "./BadRequestErrorBody.js";
 export * from "./Benefit.js";
 export * from "./CompanyQuote.js";
+export * from "./EmbedSession.js";
 export * from "./Error_.js";
+export * from "./NotFoundErrorBody.js";
 export * from "./PaginatedPolicyResponse.js";
 export * from "./PaginatedQuoteResponse.js";
 export * from "./PaginationLink.js";
@@ -12,3 +14,4 @@ export * from "./QuotePrice.js";
 export * from "./QuoteRequestAggregates.js";
 export * from "./QuoteResponse.js";
 export * from "./UnauthorizedErrorBody.js";
+export * from "./VehicleLookupItem.js";

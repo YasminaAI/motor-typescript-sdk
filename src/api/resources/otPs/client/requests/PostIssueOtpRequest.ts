@@ -8,7 +8,8 @@
  *         owner_id: "1012345678",
  *         quote_request_id: 123,
  *         quote_reference_id: "550e8400-e29b-41d4-a716-446655440000",
- *         quote_price_id: "550e8400-e29b-41d4-a716-446655440001"
+ *         quote_price_id: "550e8400-e29b-41d4-a716-446655440001",
+ *         iban: "SA0380000000608010167519"
  *     }
  */
 export interface PostIssueOtpRequest {
@@ -24,4 +25,6 @@ export interface PostIssueOtpRequest {
     quote_reference_id: string;
     /** Unique identifier for the quote price ID that exists inside a quote item (coming from POST /quote-requests) */
     quote_price_id: string;
+    /** The customer's Saudi IBAN: SA followed by 22 alphanumeric characters, no spaces. It must be a valid Saudi IBAN (correct check digits), so made-up values are rejected. It is sent to the insurance provider with the payment OTP request and used to transfer claim settlements and refunds to the customer; the account is never charged. */
+    iban: string;
 }

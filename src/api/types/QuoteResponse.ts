@@ -2,17 +2,38 @@
 
 import type * as YasminaaiApi from "../index.js";
 
+/**
+ * The quote request as stored by Yasmina. It echoes the values you sent — so a stored response is enough to re-render the customer's page later — and adds the top-level `id` and the `quotes` array of provider offers. Policy issuance points back at one exact selection inside this response: the top-level `id`, one `quotes[].quote_reference_id`, one `quotes[].prices[].quote_price_id` from that same quote, and the `quote_benefit_id` of each paid benefit the customer chose.
+ */
 export interface QuoteResponse {
-    /** The owner’s national ID or Iqama ID */
-    owner_id?: number | undefined;
+    /** Yasmina's identifier for this quote request. Send it as `quote_request_id` when issuing a policy, and use it with the Show Quote and Delete Quote APIs. */
+    id?: number | undefined;
+    /** One entry per offer returned by the insurance providers. Empty when no provider priced this vehicle and driver combination. */
+    quotes?: YasminaaiApi.CompanyQuote[] | undefined;
+    /** Your client identifier. The same value on every quote request you create. */
+    client_id?: string | undefined;
+    /** The five vehicle photos once uploaded, keyed by position. `null` until the Upload Vehicle Photos API is called. */
+    attachments?: (QuoteResponse.Attachments | null) | undefined;
+    /** When the quote request was made. Read it together with `quotes[].quote_expiry_date` when deciding whether to re-quote. */
+    created_at?: string | undefined;
+    /** When the record last changed, for example after vehicle photos were uploaded. */
+    updated_at?: string | undefined;
+    /** The owner's national ID (starts with 1) or Iqama ID (starts with 2), echoed from the request. */
+    owner_id?: string | undefined;
     /** The owner's phone number */
     phone?: string | undefined;
-    /** The owner's birthdate. Hijri for Saudi nationals, Gregorian for others */
+    /** The owner's birthdate. Hijri for Saudi nationals, Gregorian for others. Null for a company buyer, whose drivers carry their own */
     birthdate?: string | undefined;
-    /** The car sequence number from 9 digits */
+    /** The car sequence number, 5 to 10 digits */
     car_sequence_number?: number | undefined;
-    /** Custom car number for newly imported cars (present when `custom_number` was used in the request) */
+    /** Customs card number for an imported vehicle. Present when custom_number was used in the request. */
     custom_number?: string | undefined;
+    /** Vehicle maker code used to register a customs-card vehicle. */
+    maker_code?: number | undefined;
+    /** Vehicle model code used to register a customs-card vehicle. */
+    model_code?: number | undefined;
+    /** Vehicle body-type code used to register a customs-card vehicle. */
+    body_type_code?: number | undefined;
     /** Whether it was a car transfer or not */
     is_ownership_transfer?: boolean | undefined;
     /** The estimated cost of the car */
@@ -23,62 +44,34 @@ export interface QuoteResponse {
     start_date?: string | undefined;
     /** List of drivers associated with this quote request. Returned if drivers were provided in the request. */
     drivers?: QuoteResponse.Drivers.Item[] | undefined;
-    /** An array representing each insurance company quote. Each item has the company name, the prices, and the benefits. */
-    quotes?: QuoteResponse.Quotes.Item[] | undefined;
-    /** Your own client ID */
-    client_id?: string | undefined;
-    /** In case of an update on this quote, this date will change */
-    updated_at?: string | undefined;
-    /** When was the quote requested */
-    created_at?: string | undefined;
-    /** Yasmina ID for the quote. You can use it to delete items or showing it again to the customer */
-    id?: number | undefined;
+    /** The owner's email, echoed from the request. */
+    email?: string | undefined;
+    /** The current owner's ID on an ownership transfer. Filled with `owner_id` when `is_ownership_transfer` is false. */
+    current_car_owner_id?: string | undefined;
 }
 
 export namespace QuoteResponse {
+    /**
+     * The five vehicle photos once uploaded, keyed by position. `null` until the Upload Vehicle Photos API is called.
+     */
+    export interface Attachments {
+        front?: string | undefined;
+        back?: string | undefined;
+        right?: string | undefined;
+        left?: string | undefined;
+        chassis?: string | undefined;
+    }
+
     export type Drivers = Drivers.Item[];
 
     export namespace Drivers {
         export interface Item {
-            /** Driver's national ID (10 digits starting with 1, 2, or 7) */
+            /** Driver's national ID (starts with 1) or Iqama ID (starts with 2). Must be exactly 10 digits. */
             owner_id?: string | undefined;
-            /** Driver's birthdate in YYYY-MM-DD format */
+            /** Driver's birthdate in YYYY-MM-DD format, echoed from the request. Hijri for a national ID (starts with 1), Gregorian for an Iqama ID (starts with 2). */
             birthdate?: string | undefined;
             /** Percentage of driving for this driver (25, 50, 75, or 100) */
             driving_percentage?: number | undefined;
-        }
-    }
-
-    export type Quotes = Quotes.Item[];
-
-    export namespace Quotes {
-        export interface Item {
-            company_name?: string | undefined;
-            /** Arabic name of the insurance company. Use this field instead of `company_name` when rendering Arabic UIs. */
-            company_name_ar?: string | undefined;
-            /** Normalised insurance category used to group and filter quotes. Always one of `TPL`, `TPL +`, or `Comprehensive`. */
-            type?: Item.Type | undefined;
-            /** The insurance type label exactly as the insurance provider intends it to be displayed. While `type` normalises all non-TPL / non-Comprehensive values into `TPL +`, this field preserves the original provider string (e.g. "TPL Plus", "Third Party Plus") and should be shown in the UI wherever the provider's own wording is preferred. */
-            insurance_type_display?: string | undefined;
-            /** Arabic translation of `insurance_type_display`. Use this field for Arabic UIs. Falls back to the English value for provider-specific types that do not have a translation. */
-            insurance_type_display_ar?: string | undefined;
-            /** CDN URL for the insurance company's logo. */
-            company_logo_url?: string | undefined;
-            /** CDN URL for the insurance company's square logo. */
-            square_company_logo_url?: string | undefined;
-            /** An array representing each price. This will have the premium and the deductible */
-            prices?: YasminaaiApi.QuotePrice[] | undefined;
-            /** An array representing the different benefits offered by the company. Some of them are free and comes with the insurance, some are paid and optional */
-            benefits?: YasminaaiApi.Benefit[] | undefined;
-        }
-
-        export namespace Item {
-            /** Normalised insurance category used to group and filter quotes. Always one of `TPL`, `TPL +`, or `Comprehensive`. */
-            export const Type = {
-                Tpl: "TPL",
-                Comprehensive: "Comprehensive",
-            } as const;
-            export type Type = (typeof Type)[keyof typeof Type];
         }
     }
 }

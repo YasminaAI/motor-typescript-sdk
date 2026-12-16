@@ -3,7 +3,7 @@
 /**
  * @example
  *     {
- *         otp: "123456",
+ *         otp: "1234",
  *         quote_request_id: 123,
  *         quote_reference_id: "550e8400-e29b-41d4-a716-446655440000",
  *         quote_price_id: "550e8400-e29b-41d4-a716-446655440001"

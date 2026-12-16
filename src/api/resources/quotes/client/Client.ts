@@ -163,6 +163,7 @@ export class QuotesClient {
      *
      * @example
      *     await client.quotes.listQuotes({
+     *         owner_id: "1234567890",
      *         date_from: "2026-06-01",
      *         date_to: "2026-06-30",
      *         per_page: 10,
@@ -181,12 +182,14 @@ export class QuotesClient {
         requestOptions?: QuotesClient.RequestOptions,
     ): Promise<core.WithRawResponse<YasminaaiApi.PaginatedQuoteResponse>> {
         const {
+            owner_id: ownerId,
             date_from: dateFrom,
             date_to: dateTo,
             per_page: perPage,
             include_aggregates: includeAggregates,
         } = request;
         const _queryParams: Record<string, unknown> = {
+            owner_id: ownerId,
             date_from: dateFrom != null ? dateFrom : undefined,
             date_to: dateTo != null ? dateTo : undefined,
             per_page: perPage,
@@ -225,7 +228,10 @@ export class QuotesClient {
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
                 case 401:
-                    throw new YasminaaiApi.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
+                    throw new YasminaaiApi.UnauthorizedError(
+                        _response.error.body as YasminaaiApi.UnauthorizedErrorBody,
+                        _response.rawResponse,
+                    );
                 default:
                     throw new errors.YasminaaiApiError({
                         statusCode: _response.error.statusCode,
@@ -249,11 +255,20 @@ export class QuotesClient {
      *
      * @example
      *     await client.quotes.requestQuotes({
-     *         otp: "123456",
-     *         owner_id: "owner_id",
-     *         phone: "phone",
-     *         birthdate: "2023-01-15",
-     *         car_estimated_cost: 1.1
+     *         otp: "1234",
+     *         owner_id: "7001234567",
+     *         authorized_person_id: "1012345678",
+     *         email: "fleet@example.com",
+     *         phone: "0500000000",
+     *         car_sequence_number: "123456789",
+     *         is_ownership_transfer: false,
+     *         car_estimated_cost: 45000,
+     *         car_model_year: 2024,
+     *         drivers: [{
+     *                 owner_id: "2345678901",
+     *                 birthdate: "1990-03-15",
+     *                 driving_percentage: 100
+     *             }]
      *     })
      */
     public requestQuotes(
@@ -301,7 +316,10 @@ export class QuotesClient {
         if (_response.error.reason === "status-code") {
             switch (_response.error.statusCode) {
                 case 401:
-                    throw new YasminaaiApi.UnauthorizedError(_response.error.body as unknown, _response.rawResponse);
+                    throw new YasminaaiApi.UnauthorizedError(
+                        _response.error.body as YasminaaiApi.UnauthorizedErrorBody,
+                        _response.rawResponse,
+                    );
                 default:
                     throw new errors.YasminaaiApiError({
                         statusCode: _response.error.statusCode,
@@ -312,5 +330,107 @@ export class QuotesClient {
         }
 
         return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/quote-requests");
+    }
+
+    /**
+     * Uploads the five vehicle photos required for comprehensive cover and registers them with the insurance provider against the selected quote. Call it before requesting the payment OTP: the provider downloads and checks every image during this call, so a photo it cannot read is rejected while the customer can still retake it, rather than after they have paid. All five are required together — a partial set is rejected. The provider keeps the first set of photos it accepts for a vehicle, so a later upload for the same vehicle still returns 200 with `already_registered: true` and leaves the registered photos as they are. The quote_price_id must belong to a comprehensive quote. In the embedded flow, photos stored with Store vehicle photos for an embed session are registered by the embed itself; you do not call this endpoint.
+     *
+     * @param {YasminaaiApi.PostQuoteRequestsIdAttachmentsRequest} request
+     * @param {QuotesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link YasminaaiApi.UnauthorizedError}
+     * @throws {@link YasminaaiApi.UnprocessableEntityError}
+     *
+     * @example
+     *     import { createReadStream } from "fs";
+     *     await client.quotes.uploadVehiclePhotos({
+     *         front: fs.createReadStream("/path/to/your/file"),
+     *         back: fs.createReadStream("/path/to/your/file"),
+     *         right: fs.createReadStream("/path/to/your/file"),
+     *         left: fs.createReadStream("/path/to/your/file"),
+     *         chassis: fs.createReadStream("/path/to/your/file"),
+     *         id: 11,
+     *         quote_price_id: "quote_price_id"
+     *     })
+     */
+    public uploadVehiclePhotos(
+        request: YasminaaiApi.PostQuoteRequestsIdAttachmentsRequest,
+        requestOptions?: QuotesClient.RequestOptions,
+    ): core.HttpResponsePromise<YasminaaiApi.PostQuoteRequestsIdAttachmentsResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__uploadVehiclePhotos(request, requestOptions));
+    }
+
+    private async __uploadVehiclePhotos(
+        request: YasminaaiApi.PostQuoteRequestsIdAttachmentsRequest,
+        requestOptions?: QuotesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<YasminaaiApi.PostQuoteRequestsIdAttachmentsResponse>> {
+        const _body = await core.newFormData();
+        _body.append("quote_price_id", request.quote_price_id);
+        await _body.appendFile("front", request.front);
+        await _body.appendFile("back", request.back);
+        await _body.appendFile("right", request.right);
+        await _body.appendFile("left", request.left);
+        await _body.appendFile("chassis", request.chassis);
+        const _maybeEncodedRequest = await _body.getRequest();
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({ ..._maybeEncodedRequest.headers }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.YasminaaiApiEnvironment.Sandbox,
+                `quote-requests/${core.url.encodePathParam(request.id)}/attachments`,
+            ),
+            method: "POST",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "file",
+            duplex: _maybeEncodedRequest.duplex,
+            body: _maybeEncodedRequest.body,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: _response.body as YasminaaiApi.PostQuoteRequestsIdAttachmentsResponse,
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new YasminaaiApi.UnauthorizedError(
+                        _response.error.body as YasminaaiApi.UnauthorizedErrorBody,
+                        _response.rawResponse,
+                    );
+                case 422:
+                    throw new YasminaaiApi.UnprocessableEntityError(
+                        _response.error.body as unknown,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.YasminaaiApiError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/quote-requests/{id}/attachments",
+        );
     }
 }

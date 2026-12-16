@@ -10,33 +10,61 @@ describe("QuotesClient", () => {
         const client = new YasminaaiApiClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
 
         const rawResponseBody = {
-            owner_id: 1,
+            id: 1,
+            quotes: [
+                {
+                    quote_reference_id: "6c7c18a7-ee89-49fe-9f7e-dde72ad809ce",
+                    company_name: "Al Rajhi Takaful",
+                    company_name_ar: "تكافل الراجحي",
+                    company_logo_url: "company_logo_url",
+                    square_company_logo_url: "square_company_logo_url",
+                    type: "TPL",
+                    insurance_type_display: "insurance_type_display",
+                    insurance_type_display_ar: "insurance_type_display_ar",
+                    fix_type: "workshop",
+                    vehicle_estimated_value: 45000,
+                    quote_expiry_date: "2026-10-09T22:03:56Z",
+                    prices: [
+                        {
+                            quote_price_id: "f5d52340-3661-48af-b81a-028f251ef6a9",
+                            deductible: 500,
+                            subtotal: 5232.12,
+                            vat_percentage: 15,
+                            vat: 784.82,
+                            total: 6016.94,
+                        },
+                    ],
+                    benefits: [
+                        {
+                            quote_benefit_id: "67fe40ec-e7d0-f011-972d-005056a9891a",
+                            id: "600100",
+                            name: "Roadside assistance service",
+                            name_ar: "خدمة المساعدة على الطريق",
+                            amount: 10,
+                            vat: 1.5,
+                        },
+                    ],
+                },
+            ],
+            client_id: "client_id",
+            attachments: { front: "front", back: "back", right: "right", left: "left", chassis: "chassis" },
+            created_at: "2024-01-15T09:30:00Z",
+            updated_at: "2024-01-15T09:30:00Z",
+            owner_id: "2234567890",
             phone: "phone",
             birthdate: "2023-01-15",
             car_sequence_number: 1,
             custom_number: "custom_number",
+            maker_code: 1,
+            model_code: 1,
+            body_type_code: 1,
             is_ownership_transfer: true,
             car_estimated_cost: 1.1,
             car_model_year: 1,
             start_date: "2023-01-15",
             drivers: [{ owner_id: "owner_id", birthdate: "2023-01-15", driving_percentage: 1 }],
-            quotes: [
-                {
-                    company_name: "company_name",
-                    company_name_ar: "company_name_ar",
-                    type: "TPL",
-                    insurance_type_display: "insurance_type_display",
-                    insurance_type_display_ar: "insurance_type_display_ar",
-                    company_logo_url: "company_logo_url",
-                    square_company_logo_url: "square_company_logo_url",
-                    prices: [{ vat_percentage: 15 }],
-                    benefits: [{}],
-                },
-            ],
-            client_id: "client_id",
-            updated_at: "2024-01-15T09:30:00Z",
-            created_at: "2024-01-15T09:30:00Z",
-            id: 1,
+            email: "email",
+            current_car_owner_id: "current_car_owner_id",
         };
 
         server.mockEndpoint().get("/quote-requests/1").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
@@ -111,21 +139,55 @@ describe("QuotesClient", () => {
             current_page: 1,
             data: [
                 {
-                    owner_id: 1,
+                    id: 1,
+                    quotes: [
+                        {
+                            quote_reference_id: "6c7c18a7-ee89-49fe-9f7e-dde72ad809ce",
+                            company_name: "Al Rajhi Takaful",
+                            company_name_ar: "تكافل الراجحي",
+                            fix_type: "workshop",
+                            vehicle_estimated_value: 45000,
+                            quote_expiry_date: "2026-10-09T22:03:56Z",
+                            prices: [
+                                {
+                                    quote_price_id: "f5d52340-3661-48af-b81a-028f251ef6a9",
+                                    deductible: 500,
+                                    subtotal: 5232.12,
+                                    vat_percentage: 15,
+                                    vat: 784.82,
+                                    total: 6016.94,
+                                },
+                            ],
+                            benefits: [
+                                {
+                                    quote_benefit_id: "67fe40ec-e7d0-f011-972d-005056a9891a",
+                                    id: "600100",
+                                    name: "Roadside assistance service",
+                                    name_ar: "خدمة المساعدة على الطريق",
+                                    amount: 10,
+                                    vat: 1.5,
+                                },
+                            ],
+                        },
+                    ],
+                    client_id: "client_id",
+                    created_at: "2024-01-15T09:30:00Z",
+                    updated_at: "2024-01-15T09:30:00Z",
+                    owner_id: "2234567890",
                     phone: "phone",
                     birthdate: "2023-01-15",
                     car_sequence_number: 1,
                     custom_number: "custom_number",
+                    maker_code: 1,
+                    model_code: 1,
+                    body_type_code: 1,
                     is_ownership_transfer: true,
                     car_estimated_cost: 1.1,
                     car_model_year: 1,
                     start_date: "2023-01-15",
                     drivers: [{}],
-                    quotes: [{ prices: [{ vat_percentage: 15 }] }],
-                    client_id: "client_id",
-                    updated_at: "2024-01-15T09:30:00Z",
-                    created_at: "2024-01-15T09:30:00Z",
-                    id: 1,
+                    email: "email",
+                    current_car_owner_id: "current_car_owner_id",
                 },
             ],
             first_page_url: "first_page_url",
@@ -145,6 +207,7 @@ describe("QuotesClient", () => {
         server.mockEndpoint().get("/quote-requests").respondWith().statusCode(200).jsonBody(rawResponseBody).build();
 
         const response = await client.quotes.listQuotes({
+            owner_id: "1234567890",
             date_from: "2026-06-01",
             date_to: "2026-06-30",
             per_page: 10,
@@ -157,7 +220,7 @@ describe("QuotesClient", () => {
         const server = mockServerPool.createServer();
         const client = new YasminaaiApiClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
 
-        const rawResponseBody = { key: "value" };
+        const rawResponseBody = {};
 
         server.mockEndpoint().get("/quote-requests").respondWith().statusCode(401).jsonBody(rawResponseBody).build();
 
@@ -170,40 +233,73 @@ describe("QuotesClient", () => {
         const server = mockServerPool.createServer();
         const client = new YasminaaiApiClient({ maxRetries: 0, token: "test", environment: server.baseUrl });
         const rawRequestBody = {
-            otp: "123456",
-            owner_id: "owner_id",
-            phone: "phone",
-            birthdate: "2023-01-15",
-            car_estimated_cost: 1.1,
+            otp: "1234",
+            owner_id: "7001234567",
+            authorized_person_id: "1012345678",
+            email: "fleet@example.com",
+            phone: "0500000000",
+            car_sequence_number: "123456789",
+            is_ownership_transfer: false,
+            car_estimated_cost: 45000,
+            car_model_year: 2024,
+            drivers: [{ owner_id: "2345678901", birthdate: "1990-03-15", driving_percentage: 100 }],
         };
         const rawResponseBody = {
-            owner_id: 1,
+            id: 1,
+            quotes: [
+                {
+                    quote_reference_id: "6c7c18a7-ee89-49fe-9f7e-dde72ad809ce",
+                    company_name: "Al Rajhi Takaful",
+                    company_name_ar: "تكافل الراجحي",
+                    company_logo_url: "company_logo_url",
+                    square_company_logo_url: "square_company_logo_url",
+                    type: "TPL",
+                    insurance_type_display: "insurance_type_display",
+                    insurance_type_display_ar: "insurance_type_display_ar",
+                    fix_type: "workshop",
+                    vehicle_estimated_value: 45000,
+                    quote_expiry_date: "2026-10-09T22:03:56Z",
+                    prices: [
+                        {
+                            quote_price_id: "f5d52340-3661-48af-b81a-028f251ef6a9",
+                            deductible: 500,
+                            subtotal: 5232.12,
+                            vat_percentage: 15,
+                            vat: 784.82,
+                            total: 6016.94,
+                        },
+                    ],
+                    benefits: [
+                        {
+                            quote_benefit_id: "67fe40ec-e7d0-f011-972d-005056a9891a",
+                            id: "600100",
+                            name: "Roadside assistance service",
+                            name_ar: "خدمة المساعدة على الطريق",
+                            amount: 10,
+                            vat: 1.5,
+                        },
+                    ],
+                },
+            ],
+            client_id: "client_id",
+            attachments: { front: "front", back: "back", right: "right", left: "left", chassis: "chassis" },
+            created_at: "2024-01-15T09:30:00Z",
+            updated_at: "2024-01-15T09:30:00Z",
+            owner_id: "2234567890",
             phone: "phone",
             birthdate: "2023-01-15",
             car_sequence_number: 1,
             custom_number: "custom_number",
+            maker_code: 1,
+            model_code: 1,
+            body_type_code: 1,
             is_ownership_transfer: true,
             car_estimated_cost: 1.1,
             car_model_year: 1,
             start_date: "2023-01-15",
             drivers: [{ owner_id: "owner_id", birthdate: "2023-01-15", driving_percentage: 1 }],
-            quotes: [
-                {
-                    company_name: "company_name",
-                    company_name_ar: "company_name_ar",
-                    type: "TPL",
-                    insurance_type_display: "insurance_type_display",
-                    insurance_type_display_ar: "insurance_type_display_ar",
-                    company_logo_url: "company_logo_url",
-                    square_company_logo_url: "square_company_logo_url",
-                    prices: [{ vat_percentage: 15 }],
-                    benefits: [{}],
-                },
-            ],
-            client_id: "client_id",
-            updated_at: "2024-01-15T09:30:00Z",
-            created_at: "2024-01-15T09:30:00Z",
-            id: 1,
+            email: "email",
+            current_car_owner_id: "current_car_owner_id",
         };
 
         server
@@ -216,11 +312,22 @@ describe("QuotesClient", () => {
             .build();
 
         const response = await client.quotes.requestQuotes({
-            otp: "123456",
-            owner_id: "owner_id",
-            phone: "phone",
-            birthdate: "2023-01-15",
-            car_estimated_cost: 1.1,
+            otp: "1234",
+            owner_id: "7001234567",
+            authorized_person_id: "1012345678",
+            email: "fleet@example.com",
+            phone: "0500000000",
+            car_sequence_number: "123456789",
+            is_ownership_transfer: false,
+            car_estimated_cost: 45000,
+            car_model_year: 2024,
+            drivers: [
+                {
+                    owner_id: "2345678901",
+                    birthdate: "1990-03-15",
+                    driving_percentage: 100,
+                },
+            ],
         });
         expect(response).toEqual(rawResponseBody);
     });
@@ -231,11 +338,11 @@ describe("QuotesClient", () => {
         const rawRequestBody = {
             otp: "otp",
             owner_id: "owner_id",
+            email: "email",
             phone: "phone",
-            birthdate: "2023-01-15",
             car_estimated_cost: 1.1,
         };
-        const rawResponseBody = { key: "value" };
+        const rawResponseBody = {};
 
         server
             .mockEndpoint()
@@ -250,8 +357,8 @@ describe("QuotesClient", () => {
             return await client.quotes.requestQuotes({
                 otp: "otp",
                 owner_id: "owner_id",
+                email: "email",
                 phone: "phone",
-                birthdate: "2023-01-15",
                 car_estimated_cost: 1.1,
             });
         }).rejects.toThrow(YasminaaiApi.UnauthorizedError);

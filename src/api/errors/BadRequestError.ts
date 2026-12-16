@@ -2,9 +2,10 @@
 
 import type * as core from "../../core/index.js";
 import * as errors from "../../errors/index.js";
+import type * as YasminaaiApi from "../index.js";
 
 export class BadRequestError extends errors.YasminaaiApiError {
-    constructor(body?: unknown, rawResponse?: core.RawResponse) {
+    constructor(body: YasminaaiApi.BadRequestErrorBody, rawResponse?: core.RawResponse) {
         super({
             message: "BadRequestError",
             statusCode: 400,

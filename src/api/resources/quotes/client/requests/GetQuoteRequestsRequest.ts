@@ -3,6 +3,7 @@
 /**
  * @example
  *     {
+ *         owner_id: "1234567890",
  *         date_from: "2026-06-01",
  *         date_to: "2026-06-30",
  *         per_page: 10,
@@ -10,6 +11,8 @@
  *     }
  */
 export interface GetQuoteRequestsRequest {
+    /** Returns only the quote requests of this owner: the `owner_id` you sent when you requested the quotes. */
+    owner_id?: string;
     /** Inclusive lower bound for quote request creation date. */
     date_from?: string;
     /** Inclusive upper bound for quote request creation date. */

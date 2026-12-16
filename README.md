@@ -1,6 +1,6 @@
 # Yasminaai TypeScript Library
 
-[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=https%3A%2F%2Fgithub.com%2FYasminaAI%2Fmotor-typescript-sdk)
+[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=Yasminaai%2FTypeScript)
 [![npm shield](https://img.shields.io/npm/v/@yasminaai/motor-typescript)](https://www.npmjs.com/package/@yasminaai/motor-typescript)
 
 The Yasminaai TypeScript library provides convenient access to the Yasminaai APIs from TypeScript.
@@ -13,6 +13,7 @@ The Yasminaai TypeScript library provides convenient access to the Yasminaai API
 - [Environments](#environments)
 - [Request and Response Types](#request-and-response-types)
 - [Exception Handling](#exception-handling)
+- [File Uploads](#file-uploads)
 - [Advanced](#advanced)
   - [Subpackage Exports](#subpackage-exports)
   - [Additional Headers](#additional-headers)
@@ -34,7 +35,7 @@ npm i -s @yasminaai/motor-typescript
 
 ## Reference
 
-A full reference for this library is available [here](https://github.com/YasminaAI/motor-typescript-sdk/blob/HEAD/./reference.md).
+A full reference for this library is available [here](./reference.md).
 
 ## Usage
 
@@ -45,11 +46,20 @@ import { YasminaaiApiClient } from "@yasminaai/motor-typescript";
 
 const client = new YasminaaiApiClient({ token: "YOUR_TOKEN" });
 await client.quotes.requestQuotes({
-    otp: "123456",
-    owner_id: "owner_id",
-    phone: "phone",
-    birthdate: "2023-01-15",
-    car_estimated_cost: 1.1
+    otp: "1234",
+    owner_id: "7001234567",
+    authorized_person_id: "1012345678",
+    email: "fleet@example.com",
+    phone: "0500000000",
+    car_sequence_number: "123456789",
+    is_ownership_transfer: false,
+    car_estimated_cost: 45000,
+    car_model_year: 2024,
+    drivers: [{
+            owner_id: "2345678901",
+            birthdate: "1990-03-15",
+            driving_percentage: 100
+        }]
 });
 ```
 
@@ -73,7 +83,7 @@ following namespace:
 ```typescript
 import { YasminaaiApi } from "@yasminaai/motor-typescript";
 
-const request: YasminaaiApi.GetQuoteRequestsIdRequest = {
+const request: YasminaaiApi.GetVehicleMakersRequest = {
     ...
 };
 ```
@@ -98,6 +108,56 @@ try {
 }
 ```
 
+## File Uploads
+
+You can upload files using the client:
+
+```typescript
+import { createReadStream } from "fs";
+import * as fs from "fs";
+import { YasminaaiApiClient } from "@yasminaai/motor-typescript";
+
+const client = new YasminaaiApiClient({ token: "YOUR_TOKEN" });
+await client.quotes.uploadVehiclePhotos({
+    front: fs.createReadStream("/path/to/your/file"),
+    back: fs.createReadStream("/path/to/your/file"),
+    right: fs.createReadStream("/path/to/your/file"),
+    left: fs.createReadStream("/path/to/your/file"),
+    chassis: fs.createReadStream("/path/to/your/file"),
+    id: 11,
+    quote_price_id: "quote_price_id"
+});
+```
+The client accepts a variety of types for file upload parameters:
+* Stream types: `fs.ReadStream`, `stream.Readable`, and `ReadableStream`
+* Buffered types: `Buffer`, `Blob`, `File`, `ArrayBuffer`, `ArrayBufferView`, and `Uint8Array`
+
+### Metadata
+
+You can configure metadata when uploading a file:
+```typescript
+const file: Uploadable.WithMetadata = {
+    data: createReadStream("path/to/file"),
+    filename: "my-file",       // optional
+    contentType: "audio/mpeg", // optional
+    contentLength: 1949,       // optional
+};
+```
+
+Alternatively, you can upload a file directly from a file path:
+```typescript
+const file : Uploadable.FromPath = {
+    path: "path/to/file",
+    filename: "my-file",        // optional
+    contentType: "audio/mpeg",  // optional
+    contentLength: 1949,        // optional
+};
+```
+
+The metadata is used to set the `Content-Length`, `Content-Type`, and `Content-Disposition` headers. If not provided, the client will attempt to determine them automatically.
+For example, `fs.ReadStream` has a `path` property which the SDK uses to retrieve the file size from the filesystem without loading it into memory.
+
+
 ## Advanced
 
 ### Subpackage Exports
@@ -105,9 +165,9 @@ try {
 This SDK supports direct imports of subpackage clients, which allows JavaScript bundlers to tree-shake and include only the imported subpackage code. This results in much smaller bundle sizes.
 
 ```typescript
-import { QuotesClient } from '@yasminaai/motor-typescript/quotes';
+import { VehicleLookupsClient } from '@yasminaai/motor-typescript/vehicleLookups';
 
-const client = new QuotesClient({...});
+const client = new VehicleLookupsClient({...});
 ```
 
 ### Additional Headers

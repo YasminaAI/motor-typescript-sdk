@@ -1,3 +1,6 @@
+export * from "./embedSessions/client/requests/index.js";
+export * as embedSessions from "./embedSessions/index.js";
+export * from "./embedSessions/types/index.js";
 export * from "./otPs/client/requests/index.js";
 export * as otPs from "./otPs/index.js";
 export * from "./policies/client/requests/index.js";
@@ -5,3 +8,5 @@ export * as policies from "./policies/index.js";
 export * from "./quotes/client/requests/index.js";
 export * as quotes from "./quotes/index.js";
 export * from "./quotes/types/index.js";
+export * from "./vehicleLookups/client/requests/index.js";
+export * as vehicleLookups from "./vehicleLookups/index.js";
